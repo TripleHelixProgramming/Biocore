@@ -1,5 +1,6 @@
 # Biocore — FRC 2363 2027 Robot Code
-[![CI](https://github.com/TripleHelixProgramming/Biocore/actions/workflows/build.yml/badge.svg)](https://github.com/TripleHelixProgramming/Biocore/actions/workflows/build.yml)
+[![Build (Simulation)](https://github.com/TripleHelixProgramming/Biocore/actions/workflows/build-simulation.yml/badge.svg)](https://github.com/TripleHelixProgramming/Biocore/actions/workflows/build-simulation.yml)
+[![Build (Systemcore)](https://github.com/TripleHelixProgramming/Biocore/actions/workflows/build-systemcore.yml/badge.svg)](https://github.com/TripleHelixProgramming/Biocore/actions/workflows/build-systemcore.yml)
 
 Java robot code for the 2027 FRC season, built on [WPILib](https://docs.wpilib.org) and [AdvantageKit](https://docs.advantagekit.org/).
 
@@ -44,14 +45,16 @@ See [How to Contribute](doc/CONTRIBUTING.md) for the full workflow: environment 
 
 ## Requirements
 
-- [WPILib 2026](https://docs.wpilib.org/en/stable/docs/zero-to-robot/step-2/wpilib-setup.html) (includes Java 17 and VS Code extensions)
-- A roboRIO-connected robot or simulation environment
+- [WPILib 2027 alpha 7](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7) (the installers are linked from the release page). It includes the Java 25 JDK and WPILib VS Code. [How to Contribute](doc/CONTRIBUTING.md) walks through the install.
+- A Systemcore-based robot, or the desktop simulator
 
 ---
 
 ## Building
 
 Use the Gradle wrapper — no separate Gradle installation needed.
+
+Run these commands from a terminal inside WPILib VS Code, which points `JAVA_HOME` at the bundled JDK. From any other terminal, set `JAVA_HOME` first, as described in [AGENTS.md](AGENTS.md#toolchain). An older JDK fails with `invalid source release: 25`.
 
 **Build (compile + check):**
 ```bash
@@ -65,7 +68,22 @@ Use the Gradle wrapper — no separate Gradle installation needed.
 
 **Run in simulation:**
 ```bash
-./gradlew simulateJava
+./gradlew run
+```
+
+This runs headless. The robot is ready when the log shows `Robot program startup complete`. Stop it with Ctrl+C.
+
+**Run in simulation with the sim GUI** (needed for the keyboard driver below): in WPILib VS Code, run **WPILib: Simulate Robot Code** and check **Sim GUI**. From a terminal, run `./gradlew build` once, then load the GUI extension:
+
+```powershell
+# Windows (PowerShell)
+$env:HALSIM_EXTENSIONS = "$PWD\build\jni\release\halsim_gui.dll"
+./gradlew run
+```
+
+```bash
+# Linux (libhalsim_gui.so) or macOS (libhalsim_gui.dylib)
+HALSIM_EXTENSIONS="$PWD/build/jni/release/libhalsim_gui.so" ./gradlew run
 ```
 
 ---
@@ -95,7 +113,7 @@ The `ascope-assets/` directory contains custom robot models and camera configura
 1. Open AdvantageScope.
 2. Go to **Help → Show App Directory** (or press `Cmd/Ctrl+Shift+.`).
 3. In your AdvantageScope settings (or via **File → Preferences**), set the **Custom Assets** folder to the `ascope-assets/` directory in this repository.
-   - Example path: `/path/to/Rebuilt/ascope-assets`
+   - Example path: `/path/to/Biocore/ascope-assets`
 4. Restart AdvantageScope. The robot model and camera views will appear in the 3D field viewer.
 
 ---
@@ -116,7 +134,7 @@ Resets the swerve drive absolute encoders. This can be triggered while the robot
 
 ### Keyboard Driver
 
-When running in simulation, a keyboard (`Keyboard 0`) can be used as a driver controller. WASD controls translation and axis 2 controls rotation. Z resets heading.
+When running in simulation with the sim GUI, a keyboard (`Keyboard 0`) can be used as a driver controller. WASD controls translation and axis 2 controls rotation. Z resets heading.
 
 **Configuring rotation (axis 2) for left/right arrow keys:**
 
