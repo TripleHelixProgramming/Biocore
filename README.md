@@ -45,7 +45,7 @@ See [How to Contribute](doc/CONTRIBUTING.md) for the full workflow: environment 
 
 ## Requirements
 
-- [WPILib 2027 alpha 7](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7) (the installers are linked from the release page). It includes the Java 25 JDK and WPILib VS Code. [How to Contribute](doc/CONTRIBUTING.md) walks through the install.
+- [WPILib 2027 alpha 8](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-8) (the installers are linked from the release page). It includes the Java 25 JDK and WPILib VS Code. [How to Contribute](doc/CONTRIBUTING.md) walks through the install.
 - A Systemcore-based robot, or the desktop simulator
 
 ---
