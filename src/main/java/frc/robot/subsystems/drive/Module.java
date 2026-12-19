@@ -195,9 +195,9 @@ public class Module {
     return inputs.driveVelocityRadPerSec;
   }
 
-  /** Returns the total motor current draw for battery simulation. */
+  /** Returns the total supply current draw for battery simulation. */
   public double getSimCurrentDrawAmps() {
-    return inputs.driveCurrentAmps + inputs.turnCurrentAmps;
+    return io.getSimSupplyCurrentAmps();
   }
 
   /** Sets the zero position of the turn axis to the current rotation */

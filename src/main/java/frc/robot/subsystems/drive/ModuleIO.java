@@ -36,6 +36,14 @@ public interface ModuleIO {
   /** Updates the set of loggable inputs. */
   public default void updateInputs(ModuleIOInputs inputs) {}
 
+  /**
+   * Returns the simulated current that both motor controllers draw from the battery, in amps.
+   * Negative while the motors return energy to the battery. Zero outside simulation.
+   */
+  public default double getSimSupplyCurrentAmps() {
+    return 0.0;
+  }
+
   /** Run the drive motor at the specified open loop value. */
   public default void setDriveOpenLoop(double output) {}
 

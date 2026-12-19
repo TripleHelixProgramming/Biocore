@@ -118,6 +118,11 @@ public class ModuleIOSimWPI implements ModuleIO {
   }
 
   @Override
+  public double getSimSupplyCurrentAmps() {
+    return driveSim.getSupplyCurrent() + turnSim.getSupplyCurrent();
+  }
+
+  @Override
   public void setDriveOpenLoop(double output) {
     driveClosedLoop = false;
     driveAppliedVolts = output;

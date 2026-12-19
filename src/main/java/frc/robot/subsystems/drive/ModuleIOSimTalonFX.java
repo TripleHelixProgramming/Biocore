@@ -91,4 +91,9 @@ public class ModuleIOSimTalonFX extends ModuleIOTalonFXBase {
     inputs.odometryDrivePositionsRad = new double[] {inputs.drivePositionRad};
     inputs.odometryTurnPositions = new Rotation2d[] {inputs.turnPosition};
   }
+
+  @Override
+  public double getSimSupplyCurrentAmps() {
+    return driveSim.getSupplyCurrent() + turnSim.getSupplyCurrent();
+  }
 }
