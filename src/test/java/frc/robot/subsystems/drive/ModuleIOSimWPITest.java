@@ -13,6 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.SystemcoreSim;
 
 class ModuleIOSimWPITest {
 
@@ -65,6 +66,20 @@ class ModuleIOSimWPITest {
       }
       assertEquals(setpoint, inputs.driveVelocityRadPerSec, setpoint * 0.001);
     }
+  }
+
+  /** A motor controller steps voltage down, so the battery supplies less than the motor current. */
+  @Test
+  void batteryCurrentIsLessThanMotorCurrentAtPartialVoltage() {
+    var io = new ModuleIOSimWPI(DriveConstants.FRONT_LEFT);
+    var inputs = new ModuleIO.ModuleIOInputs();
+    io.setDriveOpenLoop(3.0);
+    io.updateInputs(inputs);
+
+    double motorVolts = ModuleIOSimWPI.applyFriction(3.0, 0.2);
+    double duty = motorVolts / SystemcoreSim.getVInVoltage();
+    assertTrue(inputs.driveCurrentAmps > 0.0);
+    assertEquals(inputs.driveCurrentAmps * duty, io.getSimSupplyCurrentAmps(), 1e-9);
   }
 
   /** Runs the drive motor open-loop for one second and returns its final velocity (rad/s). */

@@ -15,6 +15,7 @@ import frc.lib.autoselect.AllianceSelector;
 import frc.lib.autoselect.AutoOption;
 import frc.lib.autoselect.AutoSelector;
 import frc.robot.Constants.DIOPorts;
+import frc.robot.commands.DriveCommands;
 import frc.robot.generated.ChoreoTraj;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
@@ -36,6 +37,7 @@ import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.simulation.DIOSim;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
@@ -56,6 +58,8 @@ class AutoSimTest {
   private static AutoMode redDriveOut;
   private static AutoMode blueBranch;
   private static AutoMode redBranch;
+  // Holds its DIO channel for the life of the JVM, so the tests share one
+  private static AllianceSelector allianceSelector;
 
   private double maxDeviation;
 
@@ -76,6 +80,7 @@ class AutoSimTest {
     redDriveOut = new R_DriveOutAuto(drive);
     blueBranch = new B_BranchExampleAuto(drive, takeBranchA::get);
     redBranch = new R_BranchExampleAuto(drive, takeBranchA::get);
+    allianceSelector = new AllianceSelector(DIOPorts.ALLIANCE_COLOR_SELECTOR);
   }
 
   @AfterEach
@@ -118,7 +123,6 @@ class AutoSimTest {
    */
   @Test
   void switchesSelectTheAllianceAuto() {
-    var allianceSelector = new AllianceSelector(DIOPorts.ALLIANCE_COLOR_SELECTOR);
     var autoSelector =
         new AutoSelector(DIOPorts.AUTONOMOUS_MODE_SELECTOR, allianceSelector::getAllianceColor);
     autoSelector.addAuto(new AutoOption(Alliance.BLUE, 1, blueDriveOut));
@@ -132,6 +136,39 @@ class AutoSimTest {
         "B_DriveOutAuto", selected(allianceSelector, autoSelector).map(AutoOption::getName).get());
     setSwitches(false, 0);
     assertTrue(selected(allianceSelector, autoSelector).isEmpty());
+  }
+
+  /** Pushing the stick forward drives away from the driver, at either alliance wall. */
+  @Test
+  void forwardStickDrivesAwayFromEachAllianceWall() {
+    // Field +X points toward the blue alliance wall
+    assertTrue(forwardStickTravelX(false, 5.0) < -0.5, "Blue should drive toward -X");
+    assertTrue(forwardStickTravelX(true, -5.0) > 0.5, "Red should drive toward +X");
+  }
+
+  /** Drives field-relative with the stick full forward, and returns the X distance traveled. */
+  private double forwardStickTravelX(boolean red, double startX) {
+    setSwitches(red, 0);
+    for (int i = 0; i < 2; i++) allianceSelector.disabledPeriodic();
+
+    // Face the side of the field, so the result does not depend on the robot's own front
+    drive.setPose(new Pose2d(startX, 0.0, Rotation2d.fromDegrees(90)));
+    setMode(true);
+    CommandScheduler.getInstance()
+        .schedule(
+            DriveCommands.joystickDrive(
+                drive,
+                () -> 1.0,
+                () -> 0.0,
+                () -> 0.0,
+                () -> true,
+                allianceSelector::fieldRotated));
+    step(1.0);
+    double travel = drive.getPose().getX() - startX;
+    setMode(false);
+    CommandScheduler.getInstance().cancelAll();
+    step(1.0);
+    return travel;
   }
 
   /** Bindings are made once, in the constructor, so a second run schedules the same commands. */

@@ -17,9 +17,9 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import frc.robot.Robot;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.DCMotorSim;
-import org.wpilib.simulation.RoboRioSim;
+import org.wpilib.simulation.SystemcoreSim;
 import org.wpilib.system.Timer;
 
 /**
@@ -51,7 +51,7 @@ public class ModuleIOSimTalonFX extends ModuleIOTalonFXBase {
   @Override
   public void updateInputs(ModuleIOInputs inputs) {
     // Feed battery voltage into Phoenix sim devices
-    double busVoltage = RoboRioSim.getVInVoltage();
+    double busVoltage = SystemcoreSim.getVInVoltage();
     driveSimState.setSupplyVoltage(busVoltage);
     turnSimState.setSupplyVoltage(busVoltage);
     cancoderSimState.setSupplyVoltage(busVoltage);
@@ -64,16 +64,21 @@ public class ModuleIOSimTalonFX extends ModuleIOTalonFXBase {
 
     // Feed physics results back to Phoenix sim state (rotor level = mechanism × gear ratio)
     driveSimState.setRawRotorPosition(
-        Units.radiansToRotations(driveSim.getAngularPosition()) * constants.DriveMotorGearRatio);
+        UnitConversions.radiansToRotations(driveSim.getAngularPosition())
+            * constants.DriveMotorGearRatio);
     driveSimState.setRotorVelocity(
-        Units.radiansToRotations(driveSim.getAngularVelocity()) * constants.DriveMotorGearRatio);
+        UnitConversions.radiansToRotations(driveSim.getAngularVelocity())
+            * constants.DriveMotorGearRatio);
     turnSimState.setRawRotorPosition(
-        Units.radiansToRotations(turnSim.getAngularPosition()) * constants.SteerMotorGearRatio);
+        UnitConversions.radiansToRotations(turnSim.getAngularPosition())
+            * constants.SteerMotorGearRatio);
     turnSimState.setRotorVelocity(
-        Units.radiansToRotations(turnSim.getAngularVelocity()) * constants.SteerMotorGearRatio);
+        UnitConversions.radiansToRotations(turnSim.getAngularVelocity())
+            * constants.SteerMotorGearRatio);
     // CANcoder reports mechanism position (1 rotation = full wheel turn)
-    cancoderSimState.setRawPosition(Units.radiansToRotations(turnSim.getAngularPosition()));
-    cancoderSimState.setVelocity(Units.radiansToRotations(turnSim.getAngularVelocity()));
+    cancoderSimState.setRawPosition(
+        UnitConversions.radiansToRotations(turnSim.getAngularPosition()));
+    cancoderSimState.setVelocity(UnitConversions.radiansToRotations(turnSim.getAngularVelocity()));
 
     readSignalInputs(inputs);
 
@@ -85,5 +90,10 @@ public class ModuleIOSimTalonFX extends ModuleIOTalonFXBase {
     inputs.odometryTimestamps = new double[] {Timer.getTimestamp()};
     inputs.odometryDrivePositionsRad = new double[] {inputs.drivePositionRad};
     inputs.odometryTurnPositions = new Rotation2d[] {inputs.turnPosition};
+  }
+
+  @Override
+  public double getSimSupplyCurrentAmps() {
+    return driveSim.getSupplyCurrent() + turnSim.getSupplyCurrent();
   }
 }

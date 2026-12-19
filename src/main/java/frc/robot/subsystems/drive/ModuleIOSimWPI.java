@@ -16,7 +16,7 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.simulation.DCMotorSim;
-import org.wpilib.simulation.RoboRioSim;
+import org.wpilib.simulation.SystemcoreSim;
 import org.wpilib.system.Timer;
 
 /** Physics sim implementation of module IO. */
@@ -76,7 +76,7 @@ public class ModuleIOSimWPI implements ModuleIO {
     }
 
     // Update simulation state
-    double busVoltage = RoboRioSim.getVInVoltage();
+    double busVoltage = SystemcoreSim.getVInVoltage();
     driveSim.setInputVoltage(
         applyFriction(Math.clamp(driveAppliedVolts, -busVoltage, busVoltage), driveFrictionVolts));
     turnSim.setInputVoltage(
@@ -89,7 +89,7 @@ public class ModuleIOSimWPI implements ModuleIO {
     inputs.drivePositionRad = driveSim.getAngularPosition();
     inputs.driveVelocityRadPerSec = driveSim.getAngularVelocity();
     inputs.driveAppliedVolts = driveAppliedVolts;
-    inputs.driveCurrentAmps = Math.abs(driveSim.getCurrentDraw());
+    inputs.driveCurrentAmps = Math.abs(driveSim.getMotorCurrent());
 
     // Update turn inputs
     inputs.turnConnected = true;
@@ -98,7 +98,7 @@ public class ModuleIOSimWPI implements ModuleIO {
     inputs.turnPosition = new Rotation2d(turnSim.getAngularPosition());
     inputs.turnVelocityRadPerSec = turnSim.getAngularVelocity();
     inputs.turnAppliedVolts = turnAppliedVolts;
-    inputs.turnCurrentAmps = Math.abs(turnSim.getCurrentDraw());
+    inputs.turnCurrentAmps = Math.abs(turnSim.getMotorCurrent());
 
     // Update odometry inputs (50Hz because high-frequency odometry in sim doesn't matter)
     inputs.odometryTimestamps = new double[] {Timer.getTimestamp()};
@@ -115,6 +115,11 @@ public class ModuleIOSimWPI implements ModuleIO {
       return 0.0;
     }
     return volts - Math.copySign(frictionVolts, volts);
+  }
+
+  @Override
+  public double getSimSupplyCurrentAmps() {
+    return driveSim.getSupplyCurrent() + turnSim.getSupplyCurrent();
   }
 
   @Override

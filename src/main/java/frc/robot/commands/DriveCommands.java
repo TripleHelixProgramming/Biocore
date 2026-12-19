@@ -32,7 +32,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.Timer;
 
 public class DriveCommands {
@@ -491,7 +491,7 @@ public class DriveCommands {
                           "\tWheel Radius: "
                               + formatter.format(WHEEL_RADIUS)
                               + " meters, "
-                              + formatter.format(Units.metersToInches(WHEEL_RADIUS))
+                              + formatter.format(UnitConversions.metersToInches(WHEEL_RADIUS))
                               + " inches");
                     })));
   }

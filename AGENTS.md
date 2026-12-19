@@ -5,17 +5,16 @@ For people, [README.md](README.md) and [doc/CONTRIBUTING.md](doc/CONTRIBUTING.md
 
 ## Toolchain
 
-- GradleRIO `2027.0.0-alpha-8`, Java source and target level 25 (see [build.gradle](build.gradle)).
-- Use the JDK that ships with the WPILib 2027 alpha-8 installer. The installer keeps the
-  `2027_alpha7` folder name, so on Windows the default location is
-  `C:\Users\Public\wpilib\2027_alpha7\jdk`. Point `JAVA_HOME` at it before you run Gradle:
+- GradleRIO `2027.1-1.0-beta`, Java source and target level 25 (see [build.gradle](build.gradle)).
+- Use the JDK that ships with the WPILib 2027 beta 1 installer. On Windows the default location
+  is `C:\Users\Public\wpilib\2027\jdk\25`. Point `JAVA_HOME` at it before you run Gradle:
 
   ```powershell
-  $env:JAVA_HOME = "C:\Users\Public\wpilib\2027_alpha7\jdk"
+  $env:JAVA_HOME = "C:\Users\Public\wpilib\2027\jdk\25"
   ```
 
   ```bash
-  export JAVA_HOME="/c/Users/Public/wpilib/2027_alpha7/jdk"
+  export JAVA_HOME="/c/Users/Public/wpilib/2027/jdk/25"
   ```
 
 - An older JDK (for example, a system Java 17) causes these failures:

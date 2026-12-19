@@ -20,18 +20,16 @@ import org.wpilib.units.measure.Distance;
  * Field geometry. Every value comes from the variables in the Choreo project ({@code
  * src/main/deploy/choreo/Rho.chor}) through the generated {@link ChoreoVars}, so that robot code
  * and trajectories share one definition. Edit geometry in the Choreo GUI, not here.
+ *
+ * <p>Regions use the WPILib field coordinate system: the origin is the center of the field and +X
+ * points toward the blue alliance wall.
  */
 public class Field {
   public static final Distance field_x_len = ChoreoVars.FieldLength;
   public static final Distance field_y_len = ChoreoVars.FieldWidth;
-  public static final Distance centerField_x_pos = ChoreoVars.FieldCenterX;
-  public static final Distance centerField_y_pos = ChoreoVars.FieldCenterY;
-
-  // private static final Pose2d fieldCenter =
-  //     new Pose2d(new Translation2d(centerField_x_pos, centerField_y_pos), Rotation2d.ZERO);
 
   enum Region {
-    Field(new Rectangle2d(new Translation2d(0, 0), new Translation2d(field_x_len, field_y_len)));
+    Field(new Rectangle2d(Pose2d.ZERO, field_x_len, field_y_len));
 
     private final Rectangle2d rect;
 

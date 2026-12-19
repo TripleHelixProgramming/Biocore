@@ -508,7 +508,7 @@ public class Drive extends SubsystemBase {
     return MAX_CHASSIS_ANGULAR_VELOCITY.in(RadiansPerSecond);
   }
 
-  /** Returns the total motor current draw across all modules for battery simulation. */
+  /** Returns the total supply current draw across all modules for battery simulation. */
   public double getSimCurrentDrawAmps() {
     double total = 0.0;
     for (var module : modules) {

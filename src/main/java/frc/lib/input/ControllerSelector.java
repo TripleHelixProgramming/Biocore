@@ -13,7 +13,7 @@ import java.util.Set;
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.driverstation.GenericHID;
-import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.driverstation.HIDDevice;
 import org.wpilib.event.EventLoop;
 
 /**
@@ -186,7 +186,7 @@ public class ControllerSelector {
     }
   }
 
-  private static final int NUM_CONTROLLER_PORTS = DriverStationBackend.JOYSTICK_PORTS;
+  private static final int NUM_CONTROLLER_PORTS = HIDDevice.MAX_DEVICES;
 
   private final RobotMode currentMode;
   private final ControllerConfig[] controllerConfigs;

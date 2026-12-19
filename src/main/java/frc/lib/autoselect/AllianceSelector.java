@@ -30,10 +30,13 @@ public class AllianceSelector {
   }
 
   /**
+   * Field +X points toward the blue alliance wall, so the blue driver looks along -X and the red
+   * driver looks along +X.
+   *
    * @return Whether the field is rotated from the driver's perspective
    */
   public boolean fieldRotated() {
-    return inputs.allianceFromSwitch.equals(Alliance.RED);
+    return inputs.allianceFromSwitch.equals(Alliance.BLUE);
   }
 
   /**

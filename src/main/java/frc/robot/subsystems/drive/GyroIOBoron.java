@@ -13,7 +13,7 @@ import frc.robot.util.odometry.CanandgyroThread;
 import frc.robot.util.odometry.CanandgyroThread.GyroInputs;
 import java.util.Queue;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /** IO implementation for Redux Canandgyro. */
 public class GyroIOBoron implements GyroIO {
@@ -35,7 +35,8 @@ public class GyroIOBoron implements GyroIO {
     inputs.connected = gyroInputs.isConnected();
     inputs.calibrated = !gyroInputs.isCalibrating();
     inputs.yawPosition = Rotation2d.fromRotations(gyroInputs.getYaw());
-    inputs.yawVelocityRadPerSec = Units.rotationsToRadians(gyroInputs.getAngularVelocityYaw());
+    inputs.yawVelocityRadPerSec =
+        UnitConversions.rotationsToRadians(gyroInputs.getAngularVelocityYaw());
 
     inputs.odometryYawTimestamps = new double[yawTimestampQueue.size()];
     for (int i = 0; i < inputs.odometryYawTimestamps.length; i++) {
