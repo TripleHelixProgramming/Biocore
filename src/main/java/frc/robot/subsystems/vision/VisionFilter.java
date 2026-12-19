@@ -34,10 +34,11 @@ public class VisionFilter {
   private static final Rectangle2d arenaRectangle;
 
   static {
-    double halfWidth = MIN_ROBOT_WIDTH_HALF_METERS;
-    var cornerA = new Translation2d(halfWidth, halfWidth);
-    var cornerB = new Translation2d(FIELD_X_LEN_METERS - halfWidth, FIELD_Y_LEN_METERS - halfWidth);
-    arenaRectangle = new Rectangle2d(cornerA, cornerB);
+    // The field coordinate origin is the center of the field
+    double halfX = FIELD_X_LEN_METERS / 2.0 - MIN_ROBOT_WIDTH_HALF_METERS;
+    double halfY = FIELD_Y_LEN_METERS / 2.0 - MIN_ROBOT_WIDTH_HALF_METERS;
+    arenaRectangle =
+        new Rectangle2d(new Translation2d(-halfX, -halfY), new Translation2d(halfX, halfY));
   }
 
   // Reusable data structures for cross-camera correlation (avoids allocations)

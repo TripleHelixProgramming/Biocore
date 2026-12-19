@@ -18,7 +18,7 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import java.util.Queue;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 /**
  * Module IO implementation for Talon FX drive motor controller, Talon FX turn motor controller, and
@@ -90,7 +90,8 @@ public class ModuleIOTalonFX extends ModuleIOTalonFXBase {
     }
     inputs.odometryDrivePositionsRad = new double[drivePositionQueue.size()];
     for (int i = 0; i < inputs.odometryDrivePositionsRad.length; i++) {
-      inputs.odometryDrivePositionsRad[i] = Units.rotationsToRadians(drivePositionQueue.poll());
+      inputs.odometryDrivePositionsRad[i] =
+          UnitConversions.rotationsToRadians(drivePositionQueue.poll());
     }
     inputs.odometryTurnPositions = new Rotation2d[turnPositionQueue.size()];
     for (int i = 0; i < inputs.odometryTurnPositions.length; i++) {

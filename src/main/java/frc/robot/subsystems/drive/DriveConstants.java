@@ -280,7 +280,7 @@ public class DriveConstants {
 
   static DCMotorSim createDriveSim() {
     return new DCMotorSim(
-        Models.singleJointedArmFromPhysicalConstants(
+        Models.angularPositionFromPhysicalConstants(
             DRIVE_GEARBOX,
             DRIVE_INERTIA.in(KilogramSquareMeters),
             SELECTED_RATIO.getDriveMotorReduction()),
@@ -289,7 +289,7 @@ public class DriveConstants {
 
   static DCMotorSim createTurnSim() {
     return new DCMotorSim(
-        Models.singleJointedArmFromPhysicalConstants(
+        Models.angularPositionFromPhysicalConstants(
             TURN_GEARBOX, STEER_INERTIA.in(KilogramSquareMeters), TURN_MOTOR_REDUCTION),
         TURN_GEARBOX);
   }

@@ -29,7 +29,7 @@ class VisionFilterTest {
 
   private VisionFilter filter;
 
-  // Field dimensions (approximate, for boundary tests)
+  // Field dimensions (approximate, for boundary tests). The origin is the center of the field.
   private static final double FIELD_X = 16.54; // meters
   private static final double FIELD_Y = 8.21; // meters
   private static final double ROBOT_HALF_WIDTH = 0.47; // ~18.5 inches
@@ -106,9 +106,9 @@ class VisionFilterTest {
     @DisplayName("Single tag with low ambiguity scores higher than high ambiguity")
     void lowAmbiguitySingleTag() {
       var lowAmb =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       var highAmb =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.3, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.3, 3.0));
       double lowResult = Test.unambiguous.test(lowAmb);
       double highResult = Test.unambiguous.test(highAmb);
       assertTrue(
@@ -120,7 +120,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Single tag with high ambiguity scores low")
     void highAmbiguitySingleTag() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.5, 3.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.5, 3.0));
       double result = Test.unambiguous.test(ctx);
       assertTrue(result < 0.5, "High ambiguity should score < 0.5, got " + result);
     }
@@ -128,7 +128,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Multiple tags ignore ambiguity (always 1.0)")
     void multipleTagsIgnoreAmbiguity() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 2, 0.99, 3.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 2, 0.99, 3.0));
       double result = Test.unambiguous.test(ctx);
       assertEquals(1.0, result, 0.001, "Multiple tags should always return 1.0");
     }
@@ -136,7 +136,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Zero tags still returns 1.0 (ambiguity irrelevant)")
     void zeroTagsReturnsOne() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 0, 0.5, 3.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 0, 0.5, 3.0));
       double result = Test.unambiguous.test(ctx);
       assertEquals(1.0, result, 0.001, "Zero tags should return 1.0 (caught by moreThanZeroTags)");
     }
@@ -146,7 +146,7 @@ class VisionFilterTest {
     void ambiguityAtThreshold() {
       double tolerance = VisionConstants.AMBIGUITY_TOLERANCE; // 0.15
       var ctx =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, tolerance, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, tolerance, 3.0));
       double result = Test.unambiguous.test(ctx);
       // At midpoint of sigmoid, should be around 0.5
       assertTrue(result > 0.3 && result < 0.7, "At threshold should be ~0.5, got " + result);
@@ -161,10 +161,10 @@ class VisionFilterTest {
     @DisplayName("Zero pitch scores higher than large pitch")
     void zeroPitchScoresHigher() {
       var zeroPitch =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       var largePitch =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, Math.toRadians(30), 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, 0, Math.toRadians(30), 0, 0.0, 1, 0.01, 3.0));
       double zeroResult = Test.pitchError.test(zeroPitch);
       double largeResult = Test.pitchError.test(largePitch);
       assertTrue(
@@ -177,7 +177,7 @@ class VisionFilterTest {
     void largePositivePitch() {
       var ctx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, Math.toRadians(30), 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, 0, Math.toRadians(30), 0, 0.0, 1, 0.01, 3.0));
       double result = Test.pitchError.test(ctx);
       assertTrue(result < 0.5, "30 degree pitch should score < 0.5, got " + result);
     }
@@ -187,10 +187,10 @@ class VisionFilterTest {
     void negativePitchSymmetric() {
       var posPitch =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, Math.toRadians(15), 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, 0, Math.toRadians(15), 0, 0.0, 1, 0.01, 3.0));
       var negPitch =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, Math.toRadians(-15), 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, 0, Math.toRadians(-15), 0, 0.0, 1, 0.01, 3.0));
       double posResult = Test.pitchError.test(posPitch);
       double negResult = Test.pitchError.test(negPitch);
       assertEquals(
@@ -202,10 +202,10 @@ class VisionFilterTest {
     void smallPitchScoresBetter() {
       var smallPitch =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, Math.toRadians(2), 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, 0, Math.toRadians(2), 0, 0.0, 1, 0.01, 3.0));
       var largePitch =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, Math.toRadians(20), 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, 0, Math.toRadians(20), 0, 0.0, 1, 0.01, 3.0));
       double smallResult = Test.pitchError.test(smallPitch);
       double largeResult = Test.pitchError.test(largePitch);
       assertTrue(
@@ -222,10 +222,10 @@ class VisionFilterTest {
     @DisplayName("Zero roll scores higher than large roll")
     void zeroRollScoresHigher() {
       var zeroRoll =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       var largeRoll =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, Math.toRadians(25), 0, 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, Math.toRadians(25), 0, 0, 0.0, 1, 0.01, 3.0));
       double zeroResult = Test.rollError.test(zeroRoll);
       double largeResult = Test.rollError.test(largeRoll);
       assertTrue(
@@ -238,7 +238,7 @@ class VisionFilterTest {
     void largeRoll() {
       var ctx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, Math.toRadians(25), 0, 0, 0.0, 1, 0.01, 3.0));
+              .observation(makeObservation(0, 0, 0, Math.toRadians(25), 0, 0, 0.0, 1, 0.01, 3.0));
       double result = Test.rollError.test(ctx);
       assertTrue(result < 0.5, "25 degree roll should score < 0.5, got " + result);
     }
@@ -252,9 +252,9 @@ class VisionFilterTest {
     @DisplayName("Zero height scores higher than large height")
     void zeroHeightScoresHigher() {
       var zeroHeight =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       var largeHeight =
-          new TestContext().observation(makeObservation(8, 4, 1.0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 1.0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       double zeroResult = Test.heightError.test(zeroHeight);
       double largeResult = Test.heightError.test(largeHeight);
       assertTrue(
@@ -266,7 +266,7 @@ class VisionFilterTest {
     @DisplayName("Large positive height scores low")
     void largePositiveHeight() {
       var ctx =
-          new TestContext().observation(makeObservation(8, 4, 1.0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 1.0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       double result = Test.heightError.test(ctx);
       assertTrue(result < 0.5, "1m height should score < 0.5, got " + result);
     }
@@ -275,7 +275,7 @@ class VisionFilterTest {
     @DisplayName("Negative height (underground) scores low")
     void negativeHeight() {
       var ctx =
-          new TestContext().observation(makeObservation(8, 4, -0.5, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, -0.5, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       double result = Test.heightError.test(ctx);
       assertTrue(result < 0.5, "Negative height should score low, got " + result);
     }
@@ -284,9 +284,9 @@ class VisionFilterTest {
     @DisplayName("Small height scores better than large height")
     void smallHeightScoresBetter() {
       var smallHeight =
-          new TestContext().observation(makeObservation(8, 4, 0.1, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0.1, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       var largeHeight =
-          new TestContext().observation(makeObservation(8, 4, 0.8, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+          new TestContext().observation(makeObservation(0, 0, 0.8, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       double smallResult = Test.heightError.test(smallHeight);
       double largeResult = Test.heightError.test(largeHeight);
       assertTrue(
@@ -302,7 +302,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Center of field scores 1.0")
     void centerOfField() {
-      var ctx = new TestContext().observation(makeObservation(FIELD_X / 2, FIELD_Y / 2, 0.0));
+      var ctx = new TestContext().observation(makeObservation(0.0, 0.0, 0.0));
       double result = Test.withinBoundaries.test(ctx);
       assertEquals(1.0, result, 0.001);
     }
@@ -311,7 +311,9 @@ class VisionFilterTest {
     @DisplayName("Just inside boundary scores 1.0")
     void justInsideBoundary() {
       double margin = ROBOT_HALF_WIDTH + 0.1;
-      var ctx = new TestContext().observation(makeObservation(margin, margin, 0.0));
+      var ctx =
+          new TestContext()
+              .observation(makeObservation(margin - FIELD_X / 2, margin - FIELD_Y / 2, 0.0));
       double result = Test.withinBoundaries.test(ctx);
       assertEquals(1.0, result, 0.001);
     }
@@ -319,7 +321,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Outside X boundary (negative) scores 0")
     void outsideNegativeX() {
-      var ctx = new TestContext().observation(makeObservation(-1.0, 4.0, 0.0));
+      var ctx = new TestContext().observation(makeObservation(-FIELD_X / 2 - 1.0, 0.0, 0.0));
       double result = Test.withinBoundaries.test(ctx);
       assertEquals(0.0, result, 0.001);
     }
@@ -327,7 +329,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Outside X boundary (positive) scores 0")
     void outsidePositiveX() {
-      var ctx = new TestContext().observation(makeObservation(FIELD_X + 1.0, 4.0, 0.0));
+      var ctx = new TestContext().observation(makeObservation(FIELD_X / 2 + 1.0, 0.0, 0.0));
       double result = Test.withinBoundaries.test(ctx);
       assertEquals(0.0, result, 0.001);
     }
@@ -335,7 +337,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Outside Y boundary (negative) scores 0")
     void outsideNegativeY() {
-      var ctx = new TestContext().observation(makeObservation(8.0, -1.0, 0.0));
+      var ctx = new TestContext().observation(makeObservation(0.0, -FIELD_Y / 2 - 1.0, 0.0));
       double result = Test.withinBoundaries.test(ctx);
       assertEquals(0.0, result, 0.001);
     }
@@ -343,7 +345,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Outside Y boundary (positive) scores 0")
     void outsidePositiveY() {
-      var ctx = new TestContext().observation(makeObservation(8.0, FIELD_Y + 1.0, 0.0));
+      var ctx = new TestContext().observation(makeObservation(0.0, FIELD_Y / 2 + 1.0, 0.0));
       double result = Test.withinBoundaries.test(ctx);
       assertEquals(0.0, result, 0.001);
     }
@@ -364,7 +366,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Zero tags scores 0")
     void zeroTags() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 0, 0.01, 3.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 0, 0.01, 3.0));
       double result = Test.moreThanZeroTags.test(ctx);
       assertEquals(0.0, result, 0.001);
     }
@@ -372,7 +374,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("One tag scores 1.0")
     void oneTag() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0));
       double result = Test.moreThanZeroTags.test(ctx);
       assertEquals(1.0, result, 0.001);
     }
@@ -380,7 +382,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Multiple tags scores 1.0")
     void multipleTags() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 5, 0.01, 3.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 5, 0.01, 3.0));
       double result = Test.moreThanZeroTags.test(ctx);
       assertEquals(1.0, result, 0.001);
     }
@@ -393,7 +395,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Close tags score well")
     void closeTags() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 1.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 1.0));
       double result = Test.distanceToTags.test(ctx);
       assertTrue(result > 0.8, "1m distance should score well, got " + result);
     }
@@ -401,7 +403,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Far tags score poorly")
     void farTags() {
-      var ctx = new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 8.0));
+      var ctx = new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 8.0));
       double result = Test.distanceToTags.test(ctx);
       assertTrue(result < 0.3, "8m distance should score poorly, got " + result);
     }
@@ -411,7 +413,7 @@ class VisionFilterTest {
     void moderateDistance() {
       double tolerance = VisionConstants.TAG_DISTANCE_TOLERANCE_METERS; // 4.0
       var ctx =
-          new TestContext().observation(makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, tolerance));
+          new TestContext().observation(makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, tolerance));
       double result = Test.distanceToTags.test(ctx);
       assertTrue(result > 0.3 && result < 0.7, "At tolerance should be ~0.5, got " + result);
     }
@@ -426,7 +428,7 @@ class VisionFilterTest {
     void noPreviousPose() {
       var ctx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0.0))
+              .observation(makeObservation(0, 0, 0.0))
               .lastAcceptedPose(null)
               .lastAcceptedTimestamp(0.0);
       double result = Test.velocityConsistency.test(ctx);
@@ -516,7 +518,7 @@ class VisionFilterTest {
     void noGyroData() {
       var ctx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
               .gyroYaw(null);
       double result = Test.yawConsistency.test(ctx);
       assertEquals(1.0, result, 0.001, "No gyro should return 1.0 (skip check)");
@@ -528,11 +530,11 @@ class VisionFilterTest {
       double yaw = Math.toRadians(45);
       var matchingCtx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, yaw, 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, yaw, 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(yaw));
       var smallErrorCtx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, yaw, 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, yaw, 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(yaw + Math.toRadians(5)));
 
       double matchingResult = Test.yawConsistency.test(matchingCtx);
@@ -549,11 +551,11 @@ class VisionFilterTest {
     void smallYawErrorScoresHigher() {
       var smallErrorCtx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(Math.toRadians(50))); // 5 degree error
       var largeErrorCtx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(Math.toRadians(75))); // 30 degree error
 
       double smallResult = Test.yawConsistency.test(smallErrorCtx);
@@ -569,7 +571,7 @@ class VisionFilterTest {
     void largeYawError() {
       var ctx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(45), 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(Math.toRadians(90))); // 45 degree error
       double result = Test.yawConsistency.test(ctx);
       assertTrue(result < 0.2, "45 degree error should score < 0.2, got " + result);
@@ -580,7 +582,7 @@ class VisionFilterTest {
     void flippedYaw() {
       var ctx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(0), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(0), 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(Math.toRadians(180)));
       double result = Test.yawConsistency.test(ctx);
       assertTrue(result < 0.1, "180 degree error should score < 0.1, got " + result);
@@ -592,12 +594,12 @@ class VisionFilterTest {
       // Vision at -170 degrees, gyro at 170 degrees = 20 degree difference (not 340)
       var wrappedCtx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(-170), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(-170), 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(Math.toRadians(170)));
       // Compare against a clearly large error
       var largeErrorCtx =
           new TestContext()
-              .observation(makeObservation(8, 4, 0, 0, 0, Math.toRadians(0), 0.0, 1, 0.01, 3.0))
+              .observation(makeObservation(0, 0, 0, 0, 0, Math.toRadians(0), 0.0, 1, 0.01, 3.0))
               .gyroYaw(new Rotation2d(Math.toRadians(90))); // 90 degree error
 
       double wrappedResult = Test.yawConsistency.test(wrappedCtx);
@@ -617,8 +619,8 @@ class VisionFilterTest {
       // Simulate a bad PnP solution that has ~45 degree yaw error
       // Test via scoreWithGyroYaw - score will be affected by velocityUncertainScore
       // but the yaw error should still pull the total score down significantly
-      var badObs = makeObservation(8, 4, 0, 0, 0, Math.toRadians(126), 0.0, 1, 0.01, 3.0);
-      var goodObs = makeObservation(8, 4, 0, 0, 0, Math.toRadians(171), 0.0, 1, 0.01, 3.0);
+      var badObs = makeObservation(0, 0, 0, 0, 0, Math.toRadians(126), 0.0, 1, 0.01, 3.0);
+      var goodObs = makeObservation(0, 0, 0, 0, 0, Math.toRadians(171), 0.0, 1, 0.01, 3.0);
 
       var testedBad = scoreWithGyroYaw(badObs, new Rotation2d(Math.toRadians(171)));
       var testedGood = scoreWithGyroYaw(goodObs, new Rotation2d(Math.toRadians(171)));
@@ -646,7 +648,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Valid observation in field center scores high")
     void validObservationScoresHigh() {
-      var obs = makeObservation(8.0, 4.0, 0.0);
+      var obs = makeObservation(0.0, 0.0, 0.0);
       var tested = score(obs);
       assertTrue(
           tested.score() > 0.5, "Valid observation should score > 0.5, got " + tested.score());
@@ -663,7 +665,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Zero tags scores zero")
     void zeroTagsScoresZero() {
-      var obs = makeObservation(8, 4, 0, 0, 0, 0, 0.0, 0, 0.01, 3.0);
+      var obs = makeObservation(0, 0, 0, 0, 0, 0, 0.0, 0, 0.01, 3.0);
       var tested = score(obs);
       assertEquals(0.0, tested.score(), 0.001);
     }
@@ -671,8 +673,8 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("High ambiguity reduces score")
     void highAmbiguityReducesScore() {
-      var lowAmb = makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0);
-      var highAmb = makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.5, 3.0);
+      var lowAmb = makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0);
+      var highAmb = makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.5, 3.0);
 
       var testedLow = score(lowAmb);
       var testedHigh = score(highAmb);
@@ -685,8 +687,8 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Large pitch error reduces score")
     void largePitchReducesScore() {
-      var noPitch = makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0);
-      var bigPitch = makeObservation(8, 4, 0, 0, Math.toRadians(20), 0, 0.0, 1, 0.01, 3.0);
+      var noPitch = makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 3.0);
+      var bigPitch = makeObservation(0, 0, 0, 0, Math.toRadians(20), 0, 0.0, 1, 0.01, 3.0);
 
       var testedNo = score(noPitch);
       var testedBig = score(bigPitch);
@@ -699,7 +701,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Score includes all test results")
     void scoreIncludesAllTestResults() {
-      var obs = makeObservation(8.0, 4.0, 0.0);
+      var obs = makeObservation(0.0, 0.0, 0.0);
       var tested = score(obs);
 
       assertNotNull(tested.testResults());
@@ -709,7 +711,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Preserves observation and camera index")
     void preservesObservationAndCameraIndex() {
-      var obs = makeObservation(8.0, 4.0, 0.0);
+      var obs = makeObservation(0.0, 0.0, 0.0);
       var tested =
           filter.scoreObservation(obs, 3, null, 0.0, null, VisionFilter.DEFAULT_ENABLED_TESTS);
 
@@ -720,14 +722,14 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Velocity check uses previous pose")
     void velocityCheckUsesPreviousPose() {
-      var lastPose = new Pose2d(8.0, 4.0, new Rotation2d());
+      var lastPose = new Pose2d(0.0, 0.0, new Rotation2d());
 
       // Reasonable movement
-      var reasonable = makeObservation(8.5, 4.0, 0.1);
+      var reasonable = makeObservation(0.5, 0.0, 0.1);
       var testedReasonable = scoreWithHistory(reasonable, lastPose, 0.0);
 
       // Impossible movement
-      var impossible = makeObservation(18.0, 4.0, 0.1);
+      var impossible = makeObservation(10.0, 0.0, 0.1);
       var testedImpossible = scoreWithHistory(impossible, lastPose, 0.0);
 
       assertTrue(
@@ -756,10 +758,10 @@ class VisionFilterTest {
     @DisplayName("Multiple failures compound (geometric mean)")
     void multipleFailuresCompound() {
       // Good observation
-      var good = makeObservation(8, 4, 0, 0, 0, 0, 0.0, 1, 0.01, 2.0);
+      var good = makeObservation(0, 0, 0, 0, 0, 0, 0.0, 1, 0.01, 2.0);
 
       // Bad observation: high ambiguity + bad pitch + high height
-      var bad = makeObservation(8, 4, 0.5, 0, Math.toRadians(15), 0, 0.0, 1, 0.4, 6.0);
+      var bad = makeObservation(0, 0, 0.5, 0, Math.toRadians(15), 0, 0.0, 1, 0.4, 6.0);
 
       var testedGood = score(good);
       var testedBad = score(bad);
@@ -1204,7 +1206,7 @@ class VisionFilterTest {
     @DisplayName("Perfect observation scores well")
     void perfectObservationScoresWell() {
       // Center of field, no errors, low ambiguity, close tags, multiple tags
-      var obs = makeObservation(8, 4, 0, 0, 0, 0, 0.0, 3, 0.01, 2.0);
+      var obs = makeObservation(0, 0, 0, 0, 0, 0, 0.0, 3, 0.01, 2.0);
       var tested = score(obs);
 
       // Even "perfect" observations don't score 1.0 due to sigmoid gradients and the
@@ -1242,7 +1244,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Filter is reusable (no state leakage)")
     void filterIsReusable() {
-      var obs1 = makeObservation(8.0, 4.0, 0.0);
+      var obs1 = makeObservation(0.0, 0.0, 0.0);
       var obs2 = makeObservation(8.5, 4.5, 0.1);
 
       var tested1a = score(obs1);
@@ -1275,7 +1277,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("All default tests are applied")
     void allDefaultTestsApplied() {
-      var obs = makeObservation(8.0, 4.0, 0.0);
+      var obs = makeObservation(0.0, 0.0, 0.0);
       var tested =
           filter.scoreObservation(obs, 0, null, 0.0, null, VisionFilter.DEFAULT_ENABLED_TESTS);
 
@@ -1289,7 +1291,7 @@ class VisionFilterTest {
     @org.junit.jupiter.api.Test
     @DisplayName("Empty test set produces NaN (edge case)")
     void emptyTestSetEdgeCase() {
-      var obs = makeObservation(8.0, 4.0, 0.0);
+      var obs = makeObservation(0.0, 0.0, 0.0);
       var tested = filter.scoreObservation(obs, 0, null, 0.0, null, EnumSet.noneOf(Test.class));
 
       // With no tests, geometric mean is undefined (0^0 or similar)

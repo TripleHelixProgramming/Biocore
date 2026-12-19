@@ -64,16 +64,16 @@ import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.command2.button.CommandGenericHID;
-import org.wpilib.command2.button.CommandNiDsXboxController;
+import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.DriverStation;
-import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.driverstation.HIDDevice;
 import org.wpilib.event.EventLoop;
 import org.wpilib.framework.RobotBase;
 import org.wpilib.hardware.power.PowerDistribution.ModuleType;
 import org.wpilib.math.filter.LinearFilter;
 import org.wpilib.simulation.BatterySim;
-import org.wpilib.simulation.RoboRioSim;
+import org.wpilib.simulation.SystemcoreSim;
 
 /**
  * The VM is configured to automatically run this class, and to call the functions corresponding to
@@ -302,7 +302,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when the robot is disabled. */
   @Override
-  public void disabledInit() {
+  public void disabledStart() {
     robotStats.onDisabled();
     if (leds != null) leds.clear();
   }
@@ -327,7 +327,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when autonomous mode is enabled. */
   @Override
-  public void autonomousInit() {
+  public void autonomousStart() {
     robotStats.onAutonEnabled();
     drive.setDefaultCommand(Commands.runOnce(drive::stop, drive).withName("Stop"));
     autoSelector.scheduleAuto();
@@ -340,7 +340,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when teleop mode is enabled. */
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
     robotStats.onTeleopEnabled();
     autoSelector.cancelAuto();
     ControllerSelector.getInstance().scan(true);
@@ -353,7 +353,7 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when test mode is enabled. */
   @Override
-  public void utilityInit() {
+  public void utilityStart() {
     // Cancels all running commands at the start of test mode.
     CommandScheduler.getInstance().cancelAll();
     if (leds != null) leds.clear();
@@ -365,14 +365,14 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once when the robot is first started up. */
   @Override
-  public void simulationInit() {
+  public void simulationStart() {
     if (leds != null) leds.clear();
   }
 
   /** This function is called periodically whilst in simulation. */
   @Override
   public void simulationPeriodic() {
-    RoboRioSim.setVInVoltage(
+    SystemcoreSim.setVInVoltage(
         vBusFilter.calculate(
             Math.max(
                 0.0,
@@ -438,7 +438,11 @@ public class Robot extends LoggedRobot {
   }
 
   public DriverController bindXboxDriver(int port, EventLoop loop) {
-    var xboxDriver = new CommandNiDsXboxController(port);
+    var xboxDriver = new CommandXboxController(port);
+    // DriveCommands applies the deadband, so turn off the controller class's own
+    xboxDriver.getController().setLeftXDeadband(0.0);
+    xboxDriver.getController().setLeftYDeadband(0.0);
+    xboxDriver.getController().setRightXDeadband(0.0);
 
     var controller =
         new DriverController() {
@@ -455,7 +459,7 @@ public class Robot extends LoggedRobot {
           }
 
           public boolean getFieldRelativeInput() {
-            return !xboxDriver.getNiDsXboxController().getLeftBumperButton();
+            return !xboxDriver.getController().getLeftBumperButton();
           }
         };
 
@@ -553,7 +557,7 @@ public class Robot extends LoggedRobot {
   }
 
   private static void logHIDs() {
-    for (int port = 0; port < DriverStationBackend.JOYSTICK_PORTS; port++) {
+    for (int port = 0; port < HIDDevice.MAX_DEVICES; port++) {
       var hid = DriverStation.getGenericHID(port);
       if (!hid.isConnected()) continue;
       String prefix = "HID/Port" + port;
