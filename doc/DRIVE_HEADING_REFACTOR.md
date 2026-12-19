@@ -36,22 +36,26 @@ Uses `getRawGyroRotation()` directly, not `getHeading()`. This is intentional: w
 
 ## What `DriveCommands` provides
 
-The driver's "forward" direction lives in `DriveCommands` as a static field:
+The driver's "forward" direction lives in `DriveCommands` as a static field. It is an offset from the direction the driver faces from their alliance wall, so it follows a change of alliance:
 
 ```java
-private static Rotation2d driverForwardDirection = Rotation2d.kZero;
+private static Rotation2d driverForwardOffset = Rotation2d.ZERO;
 
-public static void resetDriverForward(Drive drive) {
-    driverForwardDirection = drive.getPose().getRotation();
+private static Rotation2d getAllianceForward(boolean fieldRotated) {
+    return fieldRotated ? Rotation2d.PI : Rotation2d.ZERO;
+}
+
+public static void resetDriverForward(Drive drive, boolean fieldRotated) {
+    driverForwardOffset = drive.getPose().getRotation().minus(getAllianceForward(fieldRotated));
 }
 ```
 
-A private helper incorporates the forward offset and the alliance flip into the heading used for joystick-to-field conversion:
+A private helper combines the alliance direction and the offset into the heading used for joystick-to-field conversion:
 
 ```java
 private static Rotation2d getDriverRelativeHeading(Drive drive, boolean fieldRotated) {
-    Rotation2d heading = drive.getPose().getRotation().minus(driverForwardDirection);
-    return fieldRotated ? heading.plus(Rotation2d.kPi) : heading;
+    Rotation2d driverForward = getAllianceForward(fieldRotated).plus(driverForwardOffset);
+    return drive.getPose().getRotation().minus(driverForward);
 }
 ```
 

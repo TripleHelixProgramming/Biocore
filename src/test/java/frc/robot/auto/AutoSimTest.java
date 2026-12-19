@@ -38,6 +38,7 @@ import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.simulation.DIOSim;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
@@ -142,17 +143,46 @@ class AutoSimTest {
   @Test
   void forwardStickDrivesAwayFromEachAllianceWall() {
     // Field +X points toward the blue alliance wall
-    assertTrue(forwardStickTravelX(false, 5.0) < -0.5, "Blue should drive toward -X");
-    assertTrue(forwardStickTravelX(true, -5.0) > 0.5, "Red should drive toward +X");
+    setAlliance(false);
+    assertTrue(forwardStickTravel().getX() < -0.5, "Blue should drive toward -X");
+    setAlliance(true);
+    assertTrue(forwardStickTravel().getX() > 0.5, "Red should drive toward +X");
   }
 
-  /** Drives field-relative with the stick full forward, and returns the X distance traveled. */
-  private double forwardStickTravelX(boolean red, double startX) {
+  /** After a reset, pushing the stick forward drives the way the robot faced at the reset. */
+  @Test
+  void forwardStickFollowsTheResetHeading() {
+    try {
+      for (boolean red : new boolean[] {false, true}) {
+        setAlliance(red);
+        resetDriverForward(Rotation2d.fromDegrees(90));
+        assertTrue(forwardStickTravel().getY() > 0.5, "Should drive toward +Y, red = " + red);
+
+        // The reset direction is relative to the alliance wall, so it turns with the alliance
+        setAlliance(!red);
+        assertTrue(forwardStickTravel().getY() < -0.5, "Should drive toward -Y, red = " + !red);
+      }
+    } finally {
+      // Other tests expect the default direction, which is away from the alliance wall
+      setAlliance(true);
+      resetDriverForward(Rotation2d.ZERO);
+    }
+  }
+
+  private static void setAlliance(boolean red) {
     setSwitches(red, 0);
     for (int i = 0; i < 2; i++) allianceSelector.disabledPeriodic();
+  }
 
-    // Face the side of the field, so the result does not depend on the robot's own front
-    drive.setPose(new Pose2d(startX, 0.0, Rotation2d.fromDegrees(90)));
+  private static void resetDriverForward(Rotation2d robotHeading) {
+    drive.setPose(new Pose2d(0.0, 0.0, robotHeading));
+    DriveCommands.resetDriverForward(drive, allianceSelector.fieldRotated());
+  }
+
+  /** Drives field-relative with the stick full forward, and returns the distance traveled. */
+  private static Translation2d forwardStickTravel() {
+    // Face between the field axes, so the result does not depend on the robot's own front
+    drive.setPose(new Pose2d(0.0, 0.0, Rotation2d.fromDegrees(45)));
     setMode(true);
     CommandScheduler.getInstance()
         .schedule(
@@ -164,7 +194,7 @@ class AutoSimTest {
                 () -> true,
                 allianceSelector::fieldRotated));
     step(1.0);
-    double travel = drive.getPose().getX() - startX;
+    Translation2d travel = drive.getPose().getTranslation();
     setMode(false);
     CommandScheduler.getInstance().cancelAll();
     step(1.0);

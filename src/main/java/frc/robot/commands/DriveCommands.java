@@ -47,20 +47,31 @@ public class DriveCommands {
   private static final double WHEEL_RADIUS_RAMP_RATE = 0.05; // Rad/Sec^2
 
   /**
-   * The direction the driver considers "forward" for field-relative controls. This is a pure UI
-   * concept — it affects only how joystick inputs are interpreted, not the robot's pose estimate.
+   * The direction the driver considers "forward" for field-relative controls, measured from the
+   * direction their alliance faces. This is a pure UI concept — it affects only how joystick inputs
+   * are interpreted, not the robot's pose estimate.
    */
-  private static Rotation2d driverForwardDirection = Rotation2d.ZERO;
+  private static Rotation2d driverForwardOffset = Rotation2d.ZERO;
 
-  /** Redefines the driver's "forward" to the robot's current heading. */
-  public static void resetDriverForward(Drive drive) {
-    driverForwardDirection = drive.getPose().getRotation();
+  /** Returns the field heading that the driver faces from their alliance wall. */
+  private static Rotation2d getAllianceForward(boolean fieldRotated) {
+    return fieldRotated ? Rotation2d.PI : Rotation2d.ZERO;
+  }
+
+  /**
+   * Redefines the driver's "forward" to the robot's current heading.
+   *
+   * @param drive The drivetrain subsystem
+   * @param fieldRotated Whether the field is rotated from the driver's perspective
+   */
+  public static void resetDriverForward(Drive drive, boolean fieldRotated) {
+    driverForwardOffset = drive.getPose().getRotation().minus(getAllianceForward(fieldRotated));
   }
 
   /** Returns the heading to use for field-relative joystick conversion. */
   private static Rotation2d getDriverRelativeHeading(Drive drive, boolean fieldRotated) {
-    Rotation2d heading = drive.getPose().getRotation().minus(driverForwardDirection);
-    return fieldRotated ? heading.plus(Rotation2d.PI) : heading;
+    Rotation2d driverForward = getAllianceForward(fieldRotated).plus(driverForwardOffset);
+    return drive.getPose().getRotation().minus(driverForward);
   }
 
   private DriveCommands() {}
