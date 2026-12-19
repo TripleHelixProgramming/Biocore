@@ -66,6 +66,8 @@ Run these commands from a terminal inside WPILib VS Code, which points `JAVA_HOM
 ./gradlew deploy
 ```
 
+At a competition, deploy from an `event` branch. See [Event Branches](#event-branches).
+
 **Run in simulation:**
 ```bash
 ./gradlew run
@@ -85,6 +87,33 @@ $env:HALSIM_EXTENSIONS = "$PWD\build\jni\release\halsim_gui.dll"
 # Linux (libhalsim_gui.so) or macOS (libhalsim_gui.dylib)
 HALSIM_EXTENSIONS="$PWD/build/jni/release/libhalsim_gui.so" ./gradlew run
 ```
+
+---
+
+## Event Branches
+
+At each competition, create a branch whose name starts with `event` (lowercase), such as `event-chesapeake`, and deploy from it:
+
+```bash
+git switch -c event-chesapeake
+./gradlew deploy
+```
+
+On these branches, each deploy first commits all working changes with the message `Update at '<date and time>'`. On any other branch, a deploy commits nothing.
+
+This does three things for us:
+
+- **No lost changes.** Quick edits in the pits are saved, even when nobody has time to commit them.
+- **Logs match code.** The robot records its git commit in every log (`GitSHA`). The automatic commit happens before the build reads that value, so you can find the exact code that ran in a match.
+- **Easy recovery.** If a change makes the robot worse, you can go back to the version from an earlier match.
+
+Keep in mind:
+
+- The commit includes every new file that Git does not ignore, so keep personal files out of the project folder.
+- The commits stay on that laptop until you push them. Push when you have internet access, and before you change laptops.
+- After the event, open a pull request to bring the changes worth keeping back to the main development branch.
+
+The task is `eventDeploy` in [build.gradle](build.gradle). It comes from the [AdvantageKit template](https://docs.advantagekit.org/getting-started/installation/version-control).
 
 ---
 
