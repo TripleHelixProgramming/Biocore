@@ -432,7 +432,9 @@ public class Robot extends LoggedRobot {
     zorroDriver
         .GIn(loop)
         .onTrue(
-            Commands.runOnce(() -> DriveCommands.resetDriverForward(drive)).ignoringDisable(true));
+            Commands.runOnce(
+                    () -> DriveCommands.resetDriverForward(drive, allianceSelector.fieldRotated()))
+                .ignoringDisable(true));
 
     return controller;
   }
@@ -478,7 +480,9 @@ public class Robot extends LoggedRobot {
     xboxDriver
         .b(loop)
         .onTrue(
-            Commands.runOnce(() -> DriveCommands.resetDriverForward(drive)).ignoringDisable(true));
+            Commands.runOnce(
+                    () -> DriveCommands.resetDriverForward(drive, allianceSelector.fieldRotated()))
+                .ignoringDisable(true));
 
     return controller;
   }
@@ -524,7 +528,9 @@ public class Robot extends LoggedRobot {
     keyboard
         .button(0, loop)
         .onTrue(
-            Commands.runOnce(() -> DriveCommands.resetDriverForward(drive)).ignoringDisable(true));
+            Commands.runOnce(
+                    () -> DriveCommands.resetDriverForward(drive, allianceSelector.fieldRotated()))
+                .ignoringDisable(true));
 
     return controller;
   }
