@@ -30,8 +30,8 @@ import frc.lib.input.ControllerSelector.DriverController;
 import frc.lib.input.ControllerSelector.OperatorConfig;
 import frc.lib.stats.RobotStats;
 import frc.robot.Constants.CANBusPorts.SC0;
-import frc.robot.Constants.DIOPorts;
 import frc.robot.Constants.FeatureFlags;
+import frc.robot.Constants.SmartIOPorts;
 import frc.robot.Constants.USBStorageConstants;
 import frc.robot.auto.B_BranchExampleAuto;
 import frc.robot.auto.B_DriveOutAuto;
@@ -97,9 +97,9 @@ public class Robot extends LoggedRobot {
   }
 
   public static final AllianceSelector allianceSelector =
-      new AllianceSelector(DIOPorts.ALLIANCE_COLOR_SELECTOR);
+      new AllianceSelector(SmartIOPorts.ALLIANCE_COLOR_SELECTOR);
   public static final AutoSelector autoSelector =
-      new AutoSelector(DIOPorts.AUTONOMOUS_MODE_SELECTOR, allianceSelector::getAllianceColor);
+      new AutoSelector(SmartIOPorts.AUTONOMOUS_MODE_SELECTOR, allianceSelector::getAllianceColor);
   public final LoggedPowerDistribution powerDistribution =
       new LoggedPowerDistribution(SC0.BUS_ID, SC0.PD, ModuleType.REV, "PD");
 
