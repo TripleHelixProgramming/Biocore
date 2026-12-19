@@ -99,6 +99,11 @@ test {
     // Failures are still reported prominently in the output.
     ignoreFailures = true
 
+    // Subsystems, hardware channels and singletons can be created only once per JVM, so each
+    // test class runs in its own. Parallel JVMs make up for the extra startup time.
+    forkEvery = 1
+    maxParallelForks = Math.clamp(Runtime.runtime.availableProcessors().intdiv(2), 1, 4)
+
     afterSuite { desc, result ->
         if (!desc.parent && result.failedTestCount > 0) {
             println "\n" + ("!" * 70)
