@@ -38,10 +38,14 @@ public class LoggedCompressor extends Compressor {
   }
 
   public void log() {
+    updateInputs(inputs);
+    Logger.processInputs(key, inputs);
+  }
+
+  void updateInputs(CompressorInputs inputs) {
     inputs.enabled = isEnabled();
     inputs.pressureSwitch = getPressureSwitchValue();
     inputs.currentAmps = getCurrent();
     inputs.pressurePSI = getPressure();
-    Logger.processInputs(key, inputs);
   }
 }
