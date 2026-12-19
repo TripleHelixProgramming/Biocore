@@ -8,17 +8,17 @@ This guide walks through everything you need to get set up and start contributin
 
 ### WPILib
 
-WPILib is the core framework for FRC robot programming. Install [WPILib 2026](https://docs.wpilib.org/en/stable/docs/zero-to-robot/step-2/wpilib-setup.html) by following the official setup guide. The installer bundles everything you need in one place:
+WPILib is the core framework for FRC robot programming. Install WPILib 2027 alpha 7: download the installer for your computer from the [release page](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.0.0-alpha-7), and follow the [official setup guide](https://docs.wpilib.org/en/latest/docs/zero-to-robot/step-2/wpilib-setup.html). The installer bundles everything you need in one place:
 
-- Java 17 JDK
+- Java 25 JDK
 - VS Code with the WPILib extension pre-configured
 - Gradle build tooling
 - Simulation libraries and tools
 
 Follow the installer prompts all the way through. When it finishes, always open the **WPILib VS Code** for robot development — do not use a separately installed copy of VS Code, as it will be missing the WPILib extension and Java configuration.
 
-- **Windows:** WPILib VS Code is installed to `C:/Users/Public/wpilib/2026/vscode`. The installer places a shortcut on the desktop.
-- **Mac:** WPILib VS Code is installed to `~/wpilib/2026/vscode`. You can open it from Finder or pin it to your Dock for easy access.
+- **Windows:** WPILib VS Code is installed to `C:/Users/Public/wpilib/2027_alpha7/vscode`. The installer places a shortcut on the desktop.
+- **Mac:** WPILib VS Code is installed to `~/.wpilib/2027_alpha7/vscode`. You can open it from Finder or pin it to your Dock for easy access.
 
 ### Git
 

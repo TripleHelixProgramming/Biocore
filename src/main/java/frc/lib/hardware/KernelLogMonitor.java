@@ -23,8 +23,8 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.framework.RobotBase;
 
 /**
- * Monitors RoboRIO kernel logs for unexpected events (USB disconnects, ESD events, hardware errors)
- * and publishes them to NetworkTables via AdvantageKit Logger.
+ * Monitors the robot controller's kernel logs for unexpected events (USB disconnects, ESD events,
+ * hardware errors) and publishes them to NetworkTables via AdvantageKit Logger.
  *
  * <p>Uses a long-running dmesg process in follow mode with a blocking reader thread for efficiency.
  * This is a singleton that runs as a daemon thread for the lifetime of the robot program.
@@ -130,7 +130,7 @@ public class KernelLogMonitor {
       // -x: decode facility and level (to distinguish error vs warning)
       // --level=err,warn: only errors and warnings (reduces noise)
       // Note: Using boot time (seconds since boot) instead of -T (wall-clock time)
-      //       because RoboRIO often has incorrect wall-clock time until DS connects
+      //       because boot time does not depend on the controller's clock being set
       var pb = new ProcessBuilder("dmesg", "-w", "-x", "--level=err,warn");
       pb.redirectErrorStream(true); // Merge stderr into stdout
       dmesgProcess = pb.start();
