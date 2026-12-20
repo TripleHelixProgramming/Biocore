@@ -8,7 +8,7 @@ The LED system provides a flexible way to control addressable LED strips on the 
 
 | Class | Purpose |
 |-------|---------|
-| `LEDStrip` | Physical hardware (PWM ports, buffers) |
+| `LEDStrip` | Physical hardware (Smart IO channels, buffers) |
 | `LEDSeries` | Logical groupings (segments, composite series) |
 | `LEDCustomPattern` | Custom pattern factories |
 | `LEDController` | Singleton subsystem with display methods |
@@ -20,7 +20,7 @@ The LED system provides a flexible way to control addressable LED strips on the 
 Enums provide compile-time safety with no string parsing or map lookups at runtime. When you write `LEDSeries.ALL`, the compiler validates it exists.
 
 **Why separate LEDStrip from LEDSeries?**
-Physical layout (which PWM port, how many LEDs) changes rarely. Logical groupings (what we call "all" or "X_AXIS") are how code interacts with LEDs. Separating them means you can reorganize logical series without rewiring, or rewire without changing application code.
+Physical layout (which channel, how many LEDs) changes rarely. Logical groupings (what we call "all" or "X_AXIS") are how code interacts with LEDs. Separating them means you can reorganize logical series without rewiring, or rewire without changing application code.
 
 **Why implement LEDReader/LEDWriter?**
 Series can span multiple physical portions. By implementing WPILib's `LEDReader` and `LEDWriter` interfaces, series present a unified virtual buffer. Patterns see one contiguous strip of LEDs, even if the series spans multiple physical segments.
@@ -56,9 +56,18 @@ Series can span multiple physical portions. By implementing WPILib's `LEDReader`
 
 The robot currently has one LED strip:
 
-| Strip | PWM Port | LED Count |
-|-------|----------|-----------|
-| MAIN  | 0        | 36        |
+| Strip | Smart IO Channel | LED Count |
+|-------|------------------|-----------|
+| MAIN  | 4                | 36        |
+
+Systemcore has six Smart IO channels. Digital inputs, PWM outputs and LED strips share them, so each device needs its own. The assignments are in `Constants.SmartIOPorts`:
+
+| Channel | Device |
+|---------|--------|
+| 0, 1, 2 | Autonomous mode selector |
+| 3       | Alliance color switch |
+| 4       | LED strip (MAIN) |
+| 5       | Unused |
 
 ### Series Configuration
 
@@ -210,13 +219,13 @@ leds.clear();
 
 ### Defining Strips
 
-In `LEDStrip.java`, define each physical LED strip:
+Add the strip's channel to `Constants.SmartIOPorts`. Then, in `LEDStrip.java`, define each physical LED strip:
 
 ```java
 public enum LEDStrip {
-  MAIN(0, 36);      // PWM port 0, 36 LEDs
-  // FRONT(8, 60),  // Uncomment to add more strips
-  // BACK(7, 30);
+  MAIN(SmartIOPorts.LED_STRIP, 36);  // 36 LEDs
+  // Add more strips here, e.g.:
+  // FRONT(SmartIOPorts.FRONT_LED_STRIP, 60);
   ...
 }
 ```
@@ -402,7 +411,7 @@ No code changes are required - the built-in simulation support works automatical
 ## Troubleshooting
 
 ### LEDs not lighting up
-1. Check PWM port number in `LEDStrip`
+1. Check the strip is plugged into the Smart IO channel in `Constants.SmartIOPorts`
 2. Verify `LEDController.getInstance()` is called during robot init
 3. Check LED strip power connections
 

@@ -14,7 +14,7 @@ import choreo.trajectory.SwerveSample;
 import frc.lib.autoselect.AllianceSelector;
 import frc.lib.autoselect.AutoOption;
 import frc.lib.autoselect.AutoSelector;
-import frc.robot.Constants.DIOPorts;
+import frc.robot.Constants.SmartIOPorts;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.ChoreoTraj;
 import frc.robot.subsystems.drive.Drive;
@@ -81,7 +81,7 @@ class AutoSimTest {
     redDriveOut = new R_DriveOutAuto(drive);
     blueBranch = new B_BranchExampleAuto(drive, takeBranchA::get);
     redBranch = new R_BranchExampleAuto(drive, takeBranchA::get);
-    allianceSelector = new AllianceSelector(DIOPorts.ALLIANCE_COLOR_SELECTOR);
+    allianceSelector = new AllianceSelector(SmartIOPorts.ALLIANCE_COLOR_SELECTOR);
   }
 
   @AfterEach
@@ -125,7 +125,7 @@ class AutoSimTest {
   @Test
   void switchesSelectTheAllianceAuto() {
     var autoSelector =
-        new AutoSelector(DIOPorts.AUTONOMOUS_MODE_SELECTOR, allianceSelector::getAllianceColor);
+        new AutoSelector(SmartIOPorts.AUTONOMOUS_MODE_SELECTOR, allianceSelector::getAllianceColor);
     autoSelector.addAuto(new AutoOption(Alliance.BLUE, 1, blueDriveOut));
     autoSelector.addAuto(new AutoOption(Alliance.RED, 1, redDriveOut));
 
@@ -318,8 +318,8 @@ class AutoSimTest {
   }
 
   private static void setSwitches(boolean red, int position) {
-    new DIOSim(DIOPorts.ALLIANCE_COLOR_SELECTOR).setValue(red);
-    int[] ports = DIOPorts.AUTONOMOUS_MODE_SELECTOR;
+    new DIOSim(SmartIOPorts.ALLIANCE_COLOR_SELECTOR).setValue(red);
+    int[] ports = SmartIOPorts.AUTONOMOUS_MODE_SELECTOR;
     for (int i = 0; i < ports.length; i++) {
       new DIOSim(ports[i]).setValue((position & (1 << i)) == 0);
     }

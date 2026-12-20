@@ -84,11 +84,17 @@ public final class Constants {
     }
   }
 
-  public static final class DIOPorts {
+  /**
+   * Smart IO channels. Systemcore has six, 0 to 5, and digital inputs, PWM outputs and LED strips
+   * share them, so each number can be used only once here.
+   */
+  public static final class SmartIOPorts {
     // max length is 8
     public static final int[] AUTONOMOUS_MODE_SELECTOR = {0, 1, 2};
 
     public static final int ALLIANCE_COLOR_SELECTOR = 3;
+
+    public static final int LED_STRIP = 4;
   }
 
   public static final class CANBusPorts {

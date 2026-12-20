@@ -7,21 +7,21 @@
 
 package frc.robot.subsystems.leds;
 
+import frc.robot.Constants.SmartIOPorts;
 import org.wpilib.hardware.led.AddressableLED;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
 import org.wpilib.hardware.led.AddressableLEDBufferView;
 
 /**
- * Defines the physical LED strips on the robot. Each strip is connected to a PWM port and has a
- * fixed number of LEDs.
+ * Defines the physical LED strips on the robot. Each strip is connected to a Smart IO channel and
+ * has a fixed number of LEDs.
  *
  * <p>Modify this enum when the physical LED layout changes between seasons.
  */
 public enum LEDStrip {
-  MAIN(0, 36);
+  MAIN(SmartIOPorts.LED_STRIP, 36);
   // Add more strips here as needed, e.g.:
-  // FRONT(8, 60),
-  // BACK(7, 30);
+  // FRONT(SmartIOPorts.FRONT_LED_STRIP, 60);
 
   private final int port;
   private final int length;

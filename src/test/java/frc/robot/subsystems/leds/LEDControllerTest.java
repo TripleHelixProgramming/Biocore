@@ -9,6 +9,9 @@ package frc.robot.subsystems.leds;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import frc.lib.autoselect.AllianceSelector;
+import frc.lib.autoselect.AutoSelector;
+import frc.robot.Constants.SmartIOPorts;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,13 +24,14 @@ import org.wpilib.util.Color;
 
 /** Applies patterns and checks the colors that reach the simulated LED strip. */
 class LEDControllerTest {
-  private static final int MAIN_STRIP_CHANNEL = 0;
-
   private static LEDController leds;
 
   @BeforeAll
   static void setUpLeds() {
     HAL.initialize();
+    // Claim the switch channels first, as the robot does, so a shared channel fails the tests
+    var allianceSelector = new AllianceSelector(SmartIOPorts.ALLIANCE_COLOR_SELECTOR);
+    new AutoSelector(SmartIOPorts.AUTONOMOUS_MODE_SELECTOR, allianceSelector::getAllianceColor);
     leds = LEDController.getInstance();
   }
 
@@ -77,7 +81,7 @@ class LEDControllerTest {
 
   /** Checks the colors sent to the strip, which are three bytes per LED. */
   private static void assertStrip(Color color, int first, int last) {
-    byte[] data = new AddressableLEDSim(MAIN_STRIP_CHANNEL).getData();
+    byte[] data = new AddressableLEDSim(SmartIOPorts.LED_STRIP).getData();
     assertEquals(3 * LEDStrip.MAIN.getLength(), data.length);
     for (int i = first; i <= last; i++) {
       var actual = new Color(data[3 * i] & 0xFF, data[3 * i + 1] & 0xFF, data[3 * i + 2] & 0xFF);
