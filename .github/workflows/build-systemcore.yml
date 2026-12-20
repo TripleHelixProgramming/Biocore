@@ -14,4 +14,6 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
       - name: Build robot code
-        run: ./gradlew assemble test
+        run: ./gradlew assemble
+      - name: Run tests
+        run: ./gradlew test -PstrictTests

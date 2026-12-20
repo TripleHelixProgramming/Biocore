@@ -197,7 +197,7 @@ Review the diff, then stage and commit the formatting changes before pushing. CI
 
 ### Review and merge
 
-PRs must be approved by **a software mentor or 2 other senior programmers** before they can be merged. CI will automatically run `./gradlew build` and `spotlessCheck` on every push to your PR — both must pass before merging. If CI fails, check the error output in the Actions tab on GitHub and fix the issue before requesting review.
+PRs must be approved by **a software mentor or 2 other senior programmers** before they can be merged. CI will automatically build the code, run the tests and run `spotlessCheck` on every push to your PR — all three must pass before merging. A failing test fails CI, but on your own computer it only prints a warning, so a build or deploy still goes through. To check the tests the way CI does, run `./gradlew cleanTest test -PstrictTests`. If CI fails, check the error output in the Actions tab on GitHub and fix the issue before requesting review.
 
 Once approved and CI is green, a mentor or senior programmer will merge the PR.
 

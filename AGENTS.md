@@ -38,9 +38,10 @@ For people, [README.md](README.md) and [doc/CONTRIBUTING.md](doc/CONTRIBUTING.md
 
 - `compileJava` depends on `spotlessApply`, so every build reformats source files in place.
   Expect formatting diffs after a build.
-- Tests run as part of `build` with `ignoreFailures = true`. A test failure does not fail the
-  build. Search the output for `WARNING: N TEST(S) FAILED!` and read the report at
-  `build/reports/tests/test/index.html`.
+- Tests run as part of `build`. A test failure does not fail the build. Search the output for
+  `WARNING: N TEST(S) FAILED!` and read the report at `build/reports/tests/test/index.html`.
+- CI passes `-PstrictTests`, which makes a test failure fail the run. To do the same locally, run
+  `./gradlew cleanTest test -PstrictTests`.
 
 Run one test class:
 
